@@ -43,6 +43,7 @@ module Radio extends PhysicalLayerBase like IRadio
 {
     parameters:
         string radioMediumModule = default("radioMedium"); // Module path of the medium module where this radio communicates
+        string antennaModule = default(""); // Module path of the antenna, used only when this radio has no antenna submodule of its own; lets several radios share one antenna
         string energySourceModule = default("");           // Module path of the energy source module which provides energy to the radio
 
         string initialRadioMode @enum("off","sleep","receiver","transmitter","transceiver") = default("off");
@@ -89,7 +90,7 @@ module Radio extends PhysicalLayerBase like IRadio
         @statistic[symbolErrorRate](title="Symbol error rate"; source=symbolErrorRate(packetSentToUpper); record=histogram);
 
     submodules:
-        antenna: <default("IsotropicAntenna")> like IAntenna {
+        antenna: <default("IsotropicAntenna")> like IAntenna if typename != "" {
             parameters:
                 @display("p=100,100");
         }

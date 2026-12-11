@@ -51,7 +51,12 @@ void Radio::initialize(int stage)
     if (stage == INITSTAGE_LOCAL) {
         switchTimer = new cMessage("switchTimer");
         transmissionTimers.push_back(new cMessage("transmissionTimer"));
-        antenna = check_and_cast<IAntenna *>(getSubmodule("antenna"));
+        // the antenna is this radio's own submodule, or, when it has none, the one
+        // antennaModule names, which lets several radios share an antenna
+        if (cModule *antennaSubmodule = getSubmodule("antenna"))
+            antenna = check_and_cast<IAntenna *>(antennaSubmodule);
+        else
+            antenna = getModuleFromPar<IAntenna>(par("antennaModule"), this);
         transmitter = check_and_cast<ITransmitter *>(getSubmodule("transmitter"));
         receiver = check_and_cast<IReceiver *>(getSubmodule("receiver"));
         medium.reference(this, "radioMediumModule", true);

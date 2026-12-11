@@ -1,0 +1,10 @@
+Several radios can share one antenna
+
+A radio took its antenna from its own `antenna` submodule, so two radios could not transmit and receive through the same one. A node that carries two radios on one physical antenna -- a cellular node with an LTE and an NR leg, for example -- had to give each radio an antenna of its own, and then the same antenna is configured twice: its height above the node, its gain and its sector are set once per radio, and nothing keeps the two settings equal.
+
+The `antenna` submodule of `Radio` is now conditional on its typename, and a new `antennaModule` parameter names the antenna to use when the radio has none of its own:
+
+  *.node.radio1.antenna.typename = ""
+  *.node.radio1.antennaModule = "^.antenna"
+
+A radio that has an antenna submodule, which is still the default, resolves it as before.
