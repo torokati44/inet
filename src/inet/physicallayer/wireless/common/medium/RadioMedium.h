@@ -281,6 +281,15 @@ class INET_API RadioMedium : public SimpleModule, public cListener, public IRadi
      */
     virtual bool isPotentialReceiver(const IRadio *receiver, const ITransmission *transmission) const;
 
+    /**
+     * Returns true if the transmission can affect the radio at all, either as
+     * a signal or as interference. If this function returns false then the
+     * radio medium computes no arrival, listening or interference interval
+     * for this pair, so it must return true wherever isPotentialReceiver()
+     * does. The default implementation returns true.
+     */
+    virtual bool isAffectedRadio(const IRadio *radio, const ITransmission *transmission) const { return true; }
+
     virtual bool isInCommunicationRange(const ITransmission *transmission, const Coord& startPosition, const Coord& endPosition) const;
     virtual bool isInInterferenceRange(const ITransmission *transmission, const Coord& startPosition, const Coord& endPosition) const;
 

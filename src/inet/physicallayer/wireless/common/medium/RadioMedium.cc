@@ -515,7 +515,7 @@ void RadioMedium::addTransmission(const IRadio *transmitterRadio, const ITransmi
     communicationCache->addTransmission(transmission);
     simtime_t maxArrivalEndTime = transmission->getEndTime();
     communicationCache->mapRadios([&] (const IRadio *receiverRadio) {
-        if (receiverRadio != nullptr && receiverRadio != transmitterRadio && receiverRadio->getReceiver() != nullptr) {
+        if (receiverRadio != nullptr && receiverRadio != transmitterRadio && receiverRadio->getReceiver() != nullptr && isAffectedRadio(receiverRadio, transmission)) {
             const IArrival *arrival = propagation->computeArrival(transmission, receiverRadio->getAntenna()->getMobility());
             const IntervalTree::Interval *interval = new IntervalTree::Interval(arrival->getStartTime(), arrival->getEndTime(), (void *)transmission);
             const IListening *listening = receiverRadio->getReceiver()->createListening(receiverRadio, arrival->getStartTime(), arrival->getEndTime(), arrival->getStartPosition(), arrival->getEndPosition());
@@ -746,8 +746,10 @@ void RadioMedium::pickUpSignals(IRadio *receiverRadio)
         auto transmitterRadio = dynamic_cast<const Radio *>(getRadio(transmission->getTransmitterRadioId()));
         if (!transmitterRadio)
             return;
+        // a radio that was not affected when the transmission started has no arrival for it
         if (communicationCache->getCachedSignal(receiverRadio, transmission) == nullptr &&
-            receiverRadio != transmitterRadio && isPotentialReceiver(receiverRadio, transmission))
+            receiverRadio != transmitterRadio && getArrival(receiverRadio, transmission) != nullptr &&
+            isPotentialReceiver(receiverRadio, transmission))
         {
             const IArrival *arrival = getArrival(receiverRadio, transmission);
             if (arrival->getEndTime() >= simTime()) {

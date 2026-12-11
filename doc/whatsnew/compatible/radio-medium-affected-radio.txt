@@ -1,0 +1,7 @@
+A radio medium can exclude the radios a transmission cannot reach
+
+Every transmission walked every radio on the medium, computing an arrival, a listening and an interference interval for each one. A medium whose own model already knows that a transmission cannot reach a radio -- a cellular medium knows it from the carrier and the radio access technology -- paid that cost per radio and per transmission, and then discarded the result.
+
+`RadioMedium::isAffectedRadio()` is asked before any of that work is done. Its default implementation returns true, so an existing medium behaves exactly as before, and only a medium that overrides it is affected.
+
+A medium that overrides it must return true wherever `isPotentialReceiver()` does, because no arrival is computed for a pair it rejects.
